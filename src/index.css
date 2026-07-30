@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/*
+ * AI Compass design tokens.
+ *
+ * Tailwind v4 is CSS-first: the palette that would previously have lived in
+ * `tailwind.config.js` under `theme.extend.colors` is declared here in `@theme`.
+ * Every token below generates the usual utility families (bg-*, text-*,
+ * border-*, ring-*), so `bg-navy` / `text-risk-high` work as expected.
+ *
+ * Direction: restrained institutional Nordic. Flat surfaces, hairline borders,
+ * no drop shadows, whitespace instead of decoration.
+ */
+@theme {
+  /* Surfaces */
+  --color-canvas: #faf9f8;
+  --color-surface: #ffffff;
+  --color-line: #e7e5e4;
+  --color-line-strong: #d6d3d1;
+
+  /* Text */
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-ink-subtle: #79716b;
+
+  /* Brand */
+  --color-navy: #1e3a5f;
+  --color-navy-dark: #162e4b;
+  --color-navy-tint: #eef2f7;
+  --color-teal: #0f766e;
+  --color-teal-dark: #0c5f58;
+  --color-teal-tint: #edfaf7;
+
+  /* EU AI Act risk tiers — used for badges, chart dots and table rows */
+  --color-risk-minimal: #0f766e;
+  --color-risk-minimal-tint: #edfaf7;
+  --color-risk-limited: #ca8a04;
+  --color-risk-limited-tint: #fdf8e7;
+  --color-risk-high: #dc2626;
+  --color-risk-high-tint: #fdf0f0;
+  --color-risk-prohibited: #7f1d1d;
+  --color-risk-prohibited-tint: #f9eded;
+
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-synthesis-weight: none;
+  }
+
+  /* Headings: tight tracking. Body: generous leading. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight text-ink;
+    text-wrap: balance;
+  }
+
+  p {
+    @apply leading-relaxed;
+    text-wrap: pretty;
+  }
+
+  /* One visible, consistent focus ring everywhere. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-navy rounded-xs;
+  }
+
+  ::selection {
+    @apply bg-navy-tint;
+  }
+}
+
+@layer utilities {
+  /* Numbers must not jitter while values stream in. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The small uppercase caption used above card content. */
+  .label-caps {
+    @apply text-[11px] font-medium uppercase tracking-[0.08em] text-ink-subtle;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Print stylesheet — used by the steering-committee memo (Module B) and the
+ * evaluation report (Module C). Anything marked `print-hide` disappears and the
+ * document expands to the full page.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 18mm;
+  }
+
+  body {
+    background: #fff;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+
+  .print-surface {
+    position: static !important;
+    overflow: visible !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+}
