@@ -13,10 +13,17 @@ import { getApiKey } from "./apiKey";
  * API shape: the Interactions API.
  *   - No `temperature` / `top_p` / `top_k`. Determinism is written into
  *     `system_instruction` as explicit rules instead.
- *   - `thinking_level`, not `thinking_budget`.
+ *   - `thinking_level`, not `thinking_budget` — nested under `generation_config`,
+ *     not top-level. (The installed SDK's own `CreateModelInteraction` type has
+ *     no top-level `thinking_level`; it only exists on `GenerationConfig_2`.)
  *   - No `candidate_count`, and never a trailing `role: "model"` turn.
  *   - Multi-turn is server-side via `previous_interaction_id`.
- *   - The text comes back on `interaction.outputText`.
+ *   - The text comes back on `interaction.output_text` — snake_case. Verified
+ *     against `@google/genai@2.13.0`'s own `.d.ts`: the field is documented
+ *     there as "added by the SDK", and camelCase `outputText` does not appear
+ *     anywhere in the package. A defensive camelCase fallback is kept below in
+ *     case a future SDK version renames it back; it costs nothing and this is
+ *     exactly the kind of assumption that should not fail silently twice.
  * =========================================================================== */
 
 export type ThinkingLevel = "minimal" | "medium" | "high";
@@ -78,6 +85,8 @@ export class ModelCallError extends Error {
 interface InteractionsClient {
   interactions: {
     create(body: Record<string, unknown>): Promise<{
+      output_text?: string;
+      /** Not a real SDK field as of 2.13.0 — kept as a defensive fallback only. */
       outputText?: string;
       id?: string;
     }>;
@@ -131,14 +140,17 @@ export async function callModel(call: ModelCall): Promise<ModelResult> {
           schema: call.schema,
         };
       }
-      if (call.thinkingLevel) body.thinking_level = call.thinkingLevel;
+      if (call.thinkingLevel) {
+        // Nested under generation_config, not top-level — see the file header.
+        body.generation_config = { thinking_level: call.thinkingLevel };
+      }
       if (call.previousInteractionId) {
         body.previous_interaction_id = call.previousInteractionId;
       }
 
       const interaction = await client().interactions.create(body);
-      const text = interaction.outputText ?? "";
-      if (!text.trim()) throw new Error("Model returned an empty response");
+      const text = (interaction.output_text ?? interaction.outputText ?? "").trim();
+      if (!text) throw new Error("Model returned an empty response");
 
       return { text, interactionId: interaction.id, attempts: attempt };
     } catch (err) {

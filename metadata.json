@@ -1,0 +1,6 @@
+{
+  "name": "AI Compass",
+  "description": "Governed AI use case triage, portfolio management and pre-deployment evaluation",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

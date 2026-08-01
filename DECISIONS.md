@@ -269,7 +269,11 @@ longer accepts.
 
 **Chosen.** `AiActClassifier.cs` is a hand-written port of `aiact.ts`.
 `AiActClassifierTests.cs` mirrors `aiact.test.ts` case for case — 39 xUnit tests
-against 77 Vitest tests.
+against the 35 in `aiact.test.ts` itself. The remaining four exercise
+`TriageService.ReviewReasons`, the C# port of `review.ts`'s human-review
+threshold — on the TypeScript side that logic was, until entry 19, only touched
+indirectly through an assertion in `seed.test.ts` rather than a dedicated file.
+`src/lib/review.test.ts` now closes that.
 
 **Rejected.** Compiling the TypeScript to WASM, shelling out to Node from the
 service, or extracting the rules into a shared JSON file both sides interpret.
@@ -357,5 +361,94 @@ editing the rule layer.
 Each of those would have been more code and less signal. A tight, finished,
 three-module tool demonstrates more judgement than a sprawling half-built
 platform — and choosing the former is the point.
+
+---
+
+## 19. Fixing the Interactions API contract against the installed SDK, not against the spec
+
+**What happened.** The original build prompt specified the Interactions API
+contract in detail — `interaction.outputText`, top-level `thinking_level` — and
+stated it was "verified against docs, July 2026." No API key was available while
+building, so that contract was never exercised against the real API, and
+`EVALUATION.md` said so plainly. The project was later opened in Google AI
+Studio, which does have a key, and the resulting export contained two silent
+patches to `src/lib/gemini.ts`: `interaction.output_text` read alongside
+`outputText`, and the `thinking_level` assignment commented out entirely with
+the note "omitted if the API endpoint does not accept it."
+
+**Chosen.** Rather than copy that patch verbatim, the actual installed package
+(`node_modules/@google/genai@2.13.0`) was inspected directly — its own
+`.d.ts` is the ground truth for what the SDK on disk actually accepts, independent
+of what any prompt or any patch claims. Two things were confirmed exactly:
+
+- `output_text` (snake_case) is the real field. It does not appear as
+  `outputText` anywhere in the package; the type definition documents it as
+  *"Concatenated text from the last model output... added by the SDK."*
+  `gemini.ts` now reads `output_text` first, with `outputText` kept as a
+  defensive fallback that costs nothing.
+- `thinking_level` is real, but it is not a top-level request field — it only
+  exists on `generation_config.thinking_level` (`GenerationConfig_2` in the
+  SDK's types). `gemini.ts` now sends `{ generation_config: { thinking_level } }`
+  instead of a top-level field.
+
+**Rejected.** Taking the AI Studio patch as-is. It got the first fix right but
+handled the second by deleting the parameter rather than nesting it correctly —
+which would have silently dropped the minimal/medium thinking-budget split
+between bulk classification and reasoning calls, a real behavioural regression
+disguised as a working fix.
+
+**Why this is worth a full entry.** This is the one place in the project where a
+documented assumption met the real API and was found wrong in two specific,
+verifiable ways. The response is not "trust the patch because it came from a
+context with a working key" and not "trust the original spec because it claimed
+to be verified" — it is "read the type definitions of the exact package this
+project depends on, and let that settle it." Both corrections are now provable
+by anyone who runs `grep -n "output_text\|thinking_level" node_modules/@google/genai/dist/genai.d.ts`
+themselves, not just asserted.
+
+**Also folded in from the same export, evaluated independently rather than bulk-imported:**
+
+- **`metadata.json`** — Google AI Studio's own app manifest. Added verbatim; it
+  is what lets this repository be opened directly in AI Studio's preview, which
+  the original brief called out as a target surface.
+- **`vite.config.ts`'s dev-server block** (`host: "0.0.0.0"`, `port: 3000`,
+  `allowedHosts: true`) — added. This is what AI Studio's preview iframe needs
+  to reach the dev server, and a CLI flag still overrides it for anyone
+  launching the server explicitly, so it changes nothing for a normal `npm run
+  dev`.
+- **A `define` block inlining `process.env.GEMINI_API_KEY` at build time** —
+  **rejected**, not merged. `GEMINI_API_KEY` (no `VITE_` prefix) is also the
+  exact name `dotnet/README.md` documents for the server-side service's own
+  secret. Vite's `VITE_` prefix convention exists specifically so an unprefixed
+  variable can hold a secret without being pulled into the client bundle; a
+  `define` targeting that literal name defeats the convention for precisely the
+  variable someone would set for the *other* half of this project. If a
+  developer runs the dotnet service and the Vite build in the same shell, that
+  `define` would have silently baked a server-side key into a client bundle —
+  the exact failure this project's whole client/server split exists to avoid.
+  Instead, `apiKey.ts#envKey()` *reads* `process.env.GEMINI_API_KEY` at runtime
+  if something else injects a `process` shim into the page (which is how AI
+  Studio's own hosting surfaces a key) — a read has no build-time inlining
+  risk, so AI Studio's environment still gets a key, and a plain `npm run
+  build` still only ever inlines `VITE_GEMINI_API_KEY`, exactly as before.
+- **`src/lib/apiKey.test.ts`** — brought in with real changes, not copied. The
+  original had a precedence bug: its fallback assertions checked
+  `process.env.GEMINI_API_KEY` before `VITE_GEMINI_API_KEY`, the reverse of
+  what `envKey()` actually does. Rewritten to call the real functions instead
+  of re-deriving their precedence by hand — which fixes the mismatch by
+  construction — and to add a live connectivity smoke test that isolates "is
+  the raw Gemini connection broken" from the domain assertions in
+  `triage.live.test.ts`. If this one fails and a triage test does not, the
+  problem is plumbing, not a prompt.
+- **`package.json`'s `dev` script** (`vite --host 0.0.0.0 --port 3000`) —
+  **not merged**. Redundant with the `vite.config.ts` change above, and
+  duplicating host/port in two places was worse than picking one source of
+  truth. The config file wins.
+- **`src/lib/review.test.ts`** — not in the export; added directly, because
+  writing entry 14's accurate test-count comparison above surfaced that
+  `review.ts`'s human-review threshold had no dedicated TypeScript test file,
+  only an indirect assertion in `seed.test.ts` — the exact asymmetry entry 14
+  is about avoiding. Ten tests, mirroring `AiActClassifierTests.cs`'s
+  `ReviewReasons` cases so the two sides can be read side by side.
 
 ---

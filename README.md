@@ -156,12 +156,17 @@ portfolio, golden set, red-team suite, knowledge base and thresholds are all
 browsable. You can also paste a key into the in-app dialog, which stores it in
 `sessionStorage` only. Live model calls need a key either way.
 
+The project also opens directly in [Google AI Studio](https://aistudio.google.com/)
+via `metadata.json` — the dev server binds to `0.0.0.0:3000` for that preview
+surface specifically, overridable with any Vite CLI flag for local use.
+
 ```bash
 npm test
 ```
 
-77 tests covering the rule layer, the seed portfolio, retrieval and scoring.
-Two further tests hit the live API and skip automatically when no key is set.
+91 tests covering the rule layer, the seed portfolio, retrieval, scoring, the
+human-review threshold and API key precedence. Three further tests hit the live
+API and skip automatically when no key is set.
 
 ```bash
 npm run build
@@ -277,7 +282,7 @@ boundaries of their own tool is more useful than one who does not.
 | Models | `gemini-3.6-flash` (reasoning, judging) · `gemini-3.5-flash-lite` (generation) |
 | API | Gemini **Interactions API**, JSON Schema responses, bounded retry |
 | Routing | ~40-line hash router, no dependency |
-| Tests | Vitest (77) + xUnit (39) |
+| Tests | Vitest (91) + xUnit (39) |
 | Server companion | ASP.NET Core 8 minimal API |
 | Bundle | ~70 kB gzip initial, route-split |
 | Dependencies | 6 runtime, 0 vulnerabilities |

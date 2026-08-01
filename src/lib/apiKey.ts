@@ -12,6 +12,18 @@ import { useSyncExternalStore } from "react";
  * inlined into the bundle by Vite, which is exactly why the production answer
  * for a bank is the server-side path in /dotnet — see the banner text and
  * DECISIONS.md.
+ *
+ * `envKey()` also reads a bare `process.env.GEMINI_API_KEY` if `process`
+ * happens to exist in the page. That never inlines anything at build time —
+ * this repo's vite.config.ts deliberately does not `define` it — so in a
+ * normal `npm run build` there is no `process` global and this branch is dead.
+ * It only fires where something else injects a `process` shim into the page,
+ * which is how Google AI Studio's own hosting surfaces a key when this app is
+ * opened inside their preview. See DECISIONS.md for why the build-time
+ * `define` route was rejected: `GEMINI_API_KEY` (no `VITE_` prefix) is also
+ * the name the /dotnet service documents for its own server-side secret, and
+ * inlining an unprefixed var at build time is exactly the kind of thing that
+ * quietly leaks a value someone set for a different purpose.
  */
 const SESSION_KEY = "ai-compass.gemini-key";
 
@@ -22,8 +34,12 @@ function emit() {
 }
 
 function envKey(): string {
-  const v = import.meta.env.VITE_GEMINI_API_KEY;
-  return typeof v === "string" ? v.trim() : "";
+  const vite = import.meta.env.VITE_GEMINI_API_KEY;
+  if (typeof vite === "string" && vite.trim()) return vite.trim();
+
+  const shimmed =
+    typeof process !== "undefined" ? process.env?.GEMINI_API_KEY : undefined;
+  return typeof shimmed === "string" ? shimmed.trim() : "";
 }
 
 function sessionKey(): string {

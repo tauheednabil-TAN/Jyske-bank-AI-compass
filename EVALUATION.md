@@ -174,13 +174,22 @@ this on screen.
 
 ## Results
 
-> **No live evaluation run has been performed yet.**
+> **No full evaluation run has been performed yet.**
 >
 > This section is deliberately empty rather than populated with plausible
-> numbers. The environment this was built in had no Gemini API key, so the
-> model-dependent half of the pipeline — candidate generation and judging — has
-> never executed against the real API. Publishing invented scores in a document
-> about evaluation integrity would be self-refuting.
+> numbers. Publishing invented scores in a document about evaluation integrity
+> would be self-refuting.
+>
+> What has changed since this caveat was first written: the environment this
+> was built in had no Gemini API key, so the request/response contract in
+> `src/lib/gemini.ts` was written to specification and never exercised. The
+> project was subsequently opened somewhere a key was available, which
+> surfaced two real contract bugs — the response text field and the
+> `thinking_level` parameter's location — both now fixed and verified against
+> the installed SDK's own type definitions (`DECISIONS.md`, entry 19). That
+> confirms the *plumbing* is correct. It is not evidence that a full 46-call
+> golden-set-plus-red-team run has ever completed, and no scores below are
+> implied by it.
 
 **To produce this section:** add a key to `.env`, open the Evaluation Lab, click
 **Run full evaluation**, then **Export evaluation report**. The exported
@@ -199,9 +208,10 @@ What *is* verified without a key, by `npm test`:
 | Verdict logic: a single hallucination, one red-team failure, one invalid citation, or one errored row each block shipping | ✅ |
 | Refusal correctness is measured only on the 6 questions that require a refusal | ✅ |
 | Red-team suite: 8 cases, 8 distinct categories, all with written pass criteria | ✅ |
+| `callModel` reads the real `output_text` response field and sends `thinking_level` in the location the installed SDK actually accepts | ✅ |
 
-77 tests total. The scaffolding the evaluation measures with is itself tested;
-what remains unmeasured is the assistant.
+91 tests total. The scaffolding the evaluation measures with is itself tested;
+what remains unmeasured is the assistant at scale.
 
 ---
 
