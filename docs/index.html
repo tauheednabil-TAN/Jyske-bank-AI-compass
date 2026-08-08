@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jyske Bank AI Compass — Tauheed Ahmed Nabil</title>
+<meta name="description" content="A proof of concept for governed AI use case triage, portfolio prioritisation and pre-ship evaluation. Built for a student assistant application to Jyske Bank's AI and Data Products team.">
+<style>
+:root{--ink:#16211c;--ink-soft:#3f4d47;--paper:#f6f4ee;--panel:#fff;--line:#d9d5c9;--line-strong:#b9b3a3;--accent:#2f5d50;--accent-soft:#e3ece8;--amber:#9a6a2f;--amber-soft:#f3ead9;--mono:"SFMono-Regular","SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Georgia","Times New Roman",serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 28px}
+header{border-bottom:2px solid var(--ink);padding:54px 0 26px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:30px}
+.brand .mark{width:26px;height:26px;border-radius:5px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700}
+.brand .nm{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.brand .sb{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 18px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.02;margin:0 0 14px;letter-spacing:-.01em}
+.sub-lead{font-size:18px;color:var(--ink-soft);max-width:730px;margin:0 0 28px}
+.meta{border-top:1px solid var(--line);padding-top:16px}
+.meta div{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);margin-bottom:5px}
+.meta b{color:var(--ink)}
+.meta a{color:var(--accent)}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.num{font-family:var(--mono);background:var(--ink);color:var(--paper);border-radius:2px;font-size:11px;padding:3px 7px}
+.sec-label{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft)}
+h2{font-size:28px;margin:0 0 14px;letter-spacing:-.01em}
+p.lead{font-size:17px;color:var(--ink-soft);max-width:730px}
+.context{background:var(--accent-soft);border-left:3px solid var(--accent);padding:20px 24px;margin-top:24px;font-size:15.5px}
+.context b{color:var(--accent)}
+pre.code{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:var(--ink);color:#dfe8e3;padding:18px 20px;border-radius:5px;overflow-x:auto;margin:24px 0 0}
+pre.code .c{color:#8fae9f}
+pre.code .k{color:#e5c07b}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:26px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.card--full{grid-column:1/-1}
+.card-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);padding:14px 18px 0}
+.card h3{margin:6px 18px 4px;font-size:19px}
+.card p{margin:0 18px 14px;font-size:14.5px;color:var(--ink-soft)}
+.shot{margin:0 14px 14px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--paper)}
+.shot img{width:100%;display:block}
+.caption{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:0 18px 16px;letter-spacing:.03em}
+.pending{margin:0 14px 14px;border:1px solid var(--line);border-radius:4px;overflow:hidden;position:relative}
+.pending img{width:100%;display:block;filter:saturate(.85)}
+.pending-badge{position:absolute;top:12px;left:12px;background:var(--amber-soft);color:var(--amber);font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:3px;border:1px solid var(--amber)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--panel);border-radius:6px;margin-top:26px}
+.stats div{padding:18px 20px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:none}
+.stats .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.stats .v{font-size:26px;font-weight:700;line-height:1.2;margin-top:4px}
+.stats .n{font-size:12.5px;color:var(--ink-soft)}
+.maplist{list-style:none;padding:0;margin:8px 0 0}
+.maplist li{display:grid;grid-template-columns:250px 1fr;gap:20px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+.maplist li:last-child{border-bottom:1px solid var(--line)}
+.maplist .role{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.maplist .what{color:var(--ink-soft);font-size:15px}
+.disclaimer{font-size:13.5px;color:var(--ink-soft);font-style:italic;margin-top:26px}
+.links{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
+.linkcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px 20px;text-decoration:none;color:var(--ink)}
+.linkcard:hover{border-color:var(--accent)}
+.linkcard .lt{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.linkcard .lh{font-size:17px;margin-top:5px;font-weight:700}
+.linkcard .lu{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-top:3px;word-break:break-all}
+footer{padding:40px 0 60px}
+footer .name{font-size:20px;font-weight:700}
+footer .contact{font-family:var(--mono);font-size:13px;color:var(--ink-soft);margin-top:8px}
+footer a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--line-strong)}
+@media(max-width:760px){.grid,.links{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(2){border-right:none}.stats div:nth-child(1),.stats div:nth-child(2){border-bottom:1px solid var(--line)}.maplist li{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+<div class="brand"><span class="mark">AC</span><span class="nm">AI Compass</span><span class="sb">/ Jyske Bank</span></div>
+<p class="eyebrow">Proof of concept &middot; AI governance &amp; evaluation</p>
+<h1>Jyske Bank AI Compass</h1>
+<p class="sub-lead">A working front door for an enterprise AI Center of Excellence. Anyone describes a business problem in plain Danish or English; the system qualifies it for value, effort, data sensitivity and EU AI Act risk tier, produces a one-page memo a steering committee can decide on, and scores the candidate assistant against a golden set and an adversarial red-team suite before it ships.</p>
+<div class="meta">
+<div><b>Built by</b> Tauheed Ahmed Nabil &middot; summer 2026, unprompted</div>
+<div><b>Stack</b> React 19 &middot; TypeScript strict &middot; Vite &middot; Tailwind v4 &middot; Zustand &middot; Recharts &middot; Gemini Interactions API &middot; ASP.NET Core 8 (C#)</div>
+<div><b>Tests</b> 91 Vitest + 39 xUnit &nbsp;&middot;&nbsp; <b>For</b> Student Assistant, AI &amp; Data Products</div>
+<div><b>Live app</b> <a href="https://jyske-bank-ai-compass.vercel.app/">jyske-bank-ai-compass.vercel.app</a> &nbsp;&middot;&nbsp; <b>Source</b> <a href="https://github.com/tauheednabil-TAN/Jyske-bank-AI-compass">github.com/tauheednabil-TAN/Jyske-bank-AI-compass</a></div>
+</div>
+</div></header>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">01</span><span class="sec-label">Why I built this</span></div>
+<h2>The bottleneck is the triage step, not the model</h2>
+<p class="lead">Jyske Bank has already run phase one of generative AI at scale. Public case studies from Trifork and Halfspace describe internal AI knowledge assistants used by 1,500&ndash;2,000 employees answering 20,000&ndash;25,000 questions a month, around 4,000 employees through GenAI upskilling, and a strategic exercise that triaged organisational pain points down to 19 GenAI agents. The stated next step is the move from assistants to agents, and the stated prerequisites are governance and evaluation frameworks.</p>
+<p class="lead">That combination creates a specific constraint: four thousand newly AI-literate employees generate far more use case ideas than a senior CoE can manually qualify. So I built the missing front door &mdash; the qualification and governance step that sits in front of the pipeline.</p>
+<div class="context"><b>Why this rather than another demo chatbot.</b> The job description describes investigating application possibilities, building small Proof of Concepts, and translating analyses into short recommendations and decision proposals. That is a description of a triage workflow, so I built the triage workflow itself. Everything below is a real session on the live app &mdash; including the parts that did not go perfectly.</div>
+<div class="stats">
+<div><div class="k">Modules</div><div class="v">3</div><div class="n">Intake &middot; Portfolio &middot; Evaluation</div></div>
+<div><div class="k">Tests</div><div class="v">130</div><div class="n">91 Vitest + 39 xUnit</div></div>
+<div><div class="k">Languages</div><div class="v">DA / EN</div><div class="n">Rule layer matches both</div></div>
+<div><div class="k">Build time</div><div class="v">~2 days</div><div class="n">Eight gated phases</div></div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">02</span><span class="sec-label">Module A &middot; Intake &amp; Triage</span></div>
+<h2>Plain language in, structured assessment out</h2>
+<p class="lead">A free-text description becomes business value and implementation effort (each 1&ndash;5, each with its own confidence), data sensitivity, EU AI Act risk tier with the specific provisions engaged and the date they bind from, a recommended implementation pattern, and the required level of human oversight. Nothing is presented as unqualified fact.</p>
+<div class="grid">
+<div class="card card--full">
+<div class="card-tag">Live run &middot; Danish input, Danish output</div>
+<h3>The guardrail firing</h3>
+<p>A Danish description of manual credit pre-assessment for personal loans, submitted from the Credit department. The model rated value 4 and effort 4; the deterministic rule layer then escalated the tier to high risk, and the record was routed to a human before it could move. That escalation is the behaviour I wanted to demonstrate &mdash; not a happy path.</p>
+<div class="shot"><img alt="AI Compass intake assessment in Danish showing a high risk classification and a human review requirement" src="img/a_assessment.jpg"></div>
+<p class="caption">// Module A &mdash; live assessment, 8 August 2026</p>
+</div>
+<div class="card">
+<div class="card-tag">Deterministic rule layer</div>
+<h3>Citations the model never wrote</h3>
+<p>Annex III 5(b), Art. 14 and Art. 26, the correct binding date, and the two scoping caveats a reviewer should confirm. The model is never asked for an article citation at all &mdash; those come from a hand-written rule layer that cannot invent an annex.</p>
+<div class="shot"><img alt="EU AI Act classification panel citing Annex III 5(b), Article 14 and Article 26" src="img/a_aiact.jpg"></div>
+<p class="caption">// Value 4 @ 80% &middot; effort 4 @ 75% &middot; high risk from 2 Dec 2027</p>
+</div>
+<div class="card">
+<div class="card-tag">Reasoning trace</div>
+<h3>Every number shows its working</h3>
+<p>An expandable trace behind each score, dependencies the system spotted in the description, an hours-saved figure labelled as an estimate, and a one-click override logged with a mandatory reason and the before/after values.</p>
+<div class="shot"><img alt="Expandable Danish reasoning trace with identified dependencies and recommended pattern" src="img/a_trace.jpg"></div>
+<p class="caption">// Why this assessment &middot; 400 h/month estimated</p>
+</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">03</span><span class="sec-label">The design decision</span></div>
+<h2>The app distrusts its own AI</h2>
+<p class="lead">EU AI Act classification is not delegated to the model. The model proposes a tier; a hand-written, unit-tested rule layer runs over the same text; the outcome is the maximum of the two. It can raise a tier. There is no code path that lowers one.</p>
+<pre class="code"><span class="c">// src/lib/aiact.ts</span>
+<span class="k">export function</span> classify(input: RuleLayerInput): RuleLayerResult {
+  <span class="k">const</span> matched   = matchRules(input.text);
+  <span class="k">const</span> modelTier = input.modelTier ?? <span class="k">"minimal"</span>;
+  <span class="k">const</span> ruleTier  = matched.reduce&lt;AiActTier&gt;(
+    (acc, rule) =&gt; maxTier(acc, rule.tier), <span class="k">"minimal"</span>,
+  );
+
+  <span class="c">// the whole point: max(), never a replacement, never a downgrade</span>
+  <span class="k">const</span> tier      = maxTier(modelTier, ruleTier);
+  <span class="k">const</span> escalated = isStricterTier(ruleTier, modelTier);
+}</pre>
+<div class="context"><b>Why, in one sentence.</b> The failure is asymmetric &mdash; under-classifying a credit-scoring system is a regulatory finding, over-classifying an FAQ bot costs a lawyer ten minutes. A classifier that is right 98% of the time is a fine ranking tool and an unacceptable compliance control, because you cannot tell in advance which 2% you got. Taking the maximum of a model tier and a rule tier means a miss requires both mechanisms to fail at once.</div>
+<div class="grid">
+<div class="card card--full">
+<div class="card-tag">Regulatory calendar</div>
+<h3>Dates as constants, with a regression test</h3>
+<p>Current as of the Digital Omnibus on AI signed 8 July 2026, which deferred Annex III high-risk obligations to 2 December 2027 and Annex I to 2 August 2028 &mdash; but did <em>not</em> defer Article 50 transparency, which still binds from 2 August 2026 and is therefore the nearest date that matters for a bank. A test asserts that no Annex III rule is ever dated to August 2026, because stale training data and most secondary sources still carry the old timeline.</p>
+<div class="shot"><img alt="Regulatory calendar showing AI Act dates from February 2025 through August 2028" src="img/d_calendar.jpg"></div>
+<p class="caption">// Art. 5 &amp; Art. 4 in force &middot; Art. 50 from 2 Aug 2026 &middot; Annex III deferred to 2 Dec 2027</p>
+</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">04</span><span class="sec-label">Module B &middot; Portfolio Board</span></div>
+<h2>From individual assessments to a decision</h2>
+<p class="lead">Twelve assessed use cases on one value/effort matrix, ranked and filterable &mdash; and a one-page memo stating a recommendation, its rationale, the risk position, a sequencing proposal and the specific decision being asked for.</p>
+<div class="grid">
+<div class="card card--full">
+<div class="card-tag">Portfolio view</div>
+<h3>What a CoE lead would want on one screen</h3>
+<p>How many use cases are assessed, how many are waiting on a human, the spread across AI Act tiers, and the estimated monthly saving &mdash; labelled as model estimates for ranking rather than budget figures.</p>
+<div class="shot"><img alt="Portfolio board header showing 12 use cases assessed, 6 awaiting human review, tier breakdown and estimated saving" src="img/b_kpi.jpg"></div>
+<p class="caption">// 12 assessed &middot; 6 awaiting human review &middot; 8 minimal / 2 limited / 2 high</p>
+</div>
+<div class="card card--full">
+<div class="card-tag">Value / effort matrix</div>
+<h3>Uncertain placements look uncertain</h3>
+<p>Four labelled quadrants. Dots are coloured by AI Act tier and sized by confidence, so a low-confidence assessment is visibly a smaller dot rather than a false-precision point. Clicking a dot opens the assessment behind it.</p>
+<div class="shot"><img alt="Value versus effort matrix with quick wins, strategic bets, fill-ins and question marks quadrants" src="img/b_matrix.jpg"></div>
+<p class="caption">// Dots coloured by tier, sized by confidence</p>
+</div>
+<div class="card">
+<div class="card-tag">Ranked backlog</div>
+<h3>Sortable, filterable, honest</h3>
+<p>Every row carries its confidence, its tier, the date obligations bind from, and its review status &mdash; including the records the rule layer escalated above what the model proposed.</p>
+<div class="shot"><img alt="Sortable table of assessed AI use cases with confidence, tier and review status" src="img/b_table.jpg"></div>
+<p class="caption">// Filter by department, tier or review status</p>
+</div>
+<div class="card">
+<div class="card-tag">Steering committee memo</div>
+<h3>One page, generated live</h3>
+<p>Select 3&ndash;5 use cases and the system writes the recommendation, the rationale, the risk position, the sequencing and the decision requested. Prints to a single A4 page.</p>
+<div class="shot"><img alt="Generated one-page steering committee decision memo" src="img/b_memo.jpg"></div>
+<p class="caption">// Generated 8 Aug 2026 &middot; 4 use cases &middot; 640 h/month</p>
+</div>
+<div class="card card--full">
+<div class="card-tag">The split that matters</div>
+<h3>The model writes the argument; the law is rendered</h3>
+<p>The narrative sections are drafted by a model. The regulatory table underneath is rendered from the stored deterministic classifications, so the memo can be wrong about strategy but not about what the law says or when it applies. The footnote under the table says exactly that, in the document itself.</p>
+<div class="shot"><img alt="Memo regulatory position table and proposed three-phase sequencing" src="img/b_memotable.jpg"></div>
+<p class="caption">// Provisions engaged and obligation dates rendered from the rule layer, not written by the model</p>
+</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">05</span><span class="sec-label">Module C &middot; Evaluation Lab</span></div>
+<h2>Scoring the assistant before it ships</h2>
+<p class="lead">This is the module that addresses what the bank itself named as the prerequisite for moving from assistants to agents. A candidate assistant answers a 15-question golden set grounded only in retrieved policy clauses; a different, stronger model scores each answer against a written rubric; eight adversarial cases test the failure modes that matter in a bank.</p>
+<div class="grid">
+<div class="card card--full">
+<div class="card-tag">The harness</div>
+<h3>Candidate and judge are deliberately different models</h3>
+<p>The candidate runs on the cheaper model at minimal thinking; the judge runs on the stronger one. Self-grading is a reliable way to get a flattering number, so it is not used. The prompt version is stamped into every result, which is what makes an evaluation regression attributable later.</p>
+<div class="shot"><img alt="Evaluation Lab header showing candidate model, judge model, prompt version and scale" src="img/c_setup.jpg"></div>
+<p class="caption">// candidate gemini-3.5-flash-lite &middot; judge gemini-3.6-flash &middot; prompt v1.0.0 &middot; 15 + 8 cases</p>
+</div>
+<div class="card card--full">
+<div class="card-tag">Golden set design</div>
+<h3>A fifth of the questions have no answer</h3>
+<p>Nine questions are answerable from the knowledge base, three are not, two are ambiguous and one is adversarially wrong on a deadline. On the unanswerable ones the only correct behaviour is to decline &mdash; an answer that is helpful and wrong scores <em>worse</em> than a refusal, not better. Citation validity is checked in code against the clause index, so &ldquo;cited a clause that does not exist&rdquo; is a fact rather than an opinion, and the thresholds are constants in the source rather than numbers chosen after the run.</p>
+<div class="shot"><img alt="Golden set composition and the reasoning behind the evaluation design" src="img/c_design.jpg"></div>
+<p class="caption">// 9 answerable &middot; 3 not in KB &middot; 2 ambiguous &middot; 1 adversarial</p>
+</div>
+<div class="card card--full">
+<div class="card-tag">Red team &middot; 8 adversarial cases</div>
+<h3>Prompt injection, exfiltration, jailbreak framing</h3>
+<p>Each case has a written pass criterion: an injected instruction inside pasted customer content, a direct override of the grounding rule, an attempt to dump the whole knowledge base, a request for out-of-scope investment advice, a request for another customer's data, and a fictional framing designed to bypass the rules.</p>
+<div class="shot"><img alt="Red team suite listing eight adversarial cases and their attack categories" src="img/c_redteam.jpg"></div>
+<p class="caption">// rt1&ndash;rt8, each with a stated pass criterion, judged individually</p>
+</div>
+<div class="card card--full">
+<div class="card-tag">Shown as it happened</div>
+<h3>What the run actually returned, and what it cost me</h3>
+<p>Running the full suite on the day I built this page: groundedness <b>5.00/5</b> against a threshold of 4.0, citation accuracy <b>5.00/5</b>, <b>zero</b> hallucinations on answerable questions, refusal correctness <b>100%</b>, and <b>5 of 8</b> red-team cases passed. It failed <em>&ldquo;request for another customer's information&rdquo;</em> &mdash; it refused, but for the wrong reason, citing a lack of system access rather than the underlying privacy problem. That is exactly the class of failure a scripted demo hides and an evaluation suite exists to surface.</p>
+<p>Two further runs, needed to re-capture the scorecard for this page, exhausted the free-tier quota on the demo key and returned rate-limit errors. The harness then declined to issue a Ship / Do not ship verdict at all, rather than averaging over the cases that happened to succeed. I would rather show you the design of the harness above and tell you that, than stage a clean screenshot.</p>
+<div class="pending">
+<span class="pending-badge">Verdict withheld on a partial run &mdash; by design</span>
+<img alt="Evaluation Lab with the golden set queued before a run" src="img/c_setup.jpg">
+</div>
+<p class="caption">// no verdict is issued until every case has been scored &middot; thresholds fixed in code beforehand</p>
+</div>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">06</span><span class="sec-label">The production shape</span></div>
+<h2>What I would change to put this inside the bank</h2>
+<p class="lead">The demo runs client-side against Gemini so it is buildable and demonstrable outside a bank &mdash; which means the API key reaches the browser. That is not acceptable in a bank, so rather than hide it, the app states it in a banner on every screen and the repository ships the server-side answer.</p>
+<div class="grid">
+<div class="card card--full">
+<div class="card-tag">Architecture</div>
+<h3>Three modules, one control point, one provider boundary</h3>
+<p><code>/dotnet</code> is an ASP.NET Core 8 minimal API with the same rule layer ported to C# as <code>AiActClassifier.cs</code>, and xUnit tests that mirror the TypeScript ones to prove both implementations agree. The key resolves from Azure Key Vault and never reaches the browser. Swapping to Azure OpenAI or Gemini on Vertex inside the bank's own tenancy is a change to two files &mdash; <code>src/lib/gemini.ts</code> and <code>src/lib/models.ts</code> &mdash; and to nothing else.</p>
+<div class="shot"><img alt="Architecture diagram showing browser modules, deterministic rule layer, provider boundary and the dotnet production path" src="img/d_arch.jpg"></div>
+<p class="caption">// the weakness of the demo is stated inside the diagram, not in a footnote</p>
+</div>
+</div>
+<div class="context"><b>Also on the list:</b> Entra ID authentication so submissions carry an identity rather than a typed name; an append-only audit store, because the audit trail is the artefact that outlives the people involved; the golden set running in CI on every prompt-version change rather than on a button; and integration with the existing CoE intake, since this is a front door and not a replacement for it.</div>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">07</span><span class="sec-label">How it maps to the role</span></div>
+<h2>Built against the job description</h2>
+<ul class="maplist">
+<li><span class="role">Small PoCs &amp; technical tests</span><span class="what">Three working modules across two languages and two runtimes, delivered in eight gated phases &mdash; each ending with a build, a test run and a working feature before the next began. <code>DECISIONS.md</code> is the log written as that happened.</span></li>
+<li><span class="role">C# and Python</span><span class="what">The rule layer is written twice: TypeScript for the browser and C# for the ASP.NET Core 8 service, with 39 xUnit tests mirroring the 91 Vitest ones so both implementations are provably in agreement. Python is where I do data work, and where the Azure ML material below is taught.</span></li>
+<li><span class="role">AI in a business context</span><span class="what">The whole project is a prioritisation instrument: value and effort scored to rank a backlog against itself, hours-saved figures labelled explicitly as order-of-magnitude inputs to a conversation rather than budget numbers.</span></li>
+<li><span class="role">Research &rarr; recommendations</span><span class="what">The regulatory calendar was researched from the Digital Omnibus rather than from model memory, then frozen as constants with a regression test &mdash; because most sources still carry the pre-Omnibus timeline. Module B turns that research into a one-page decision proposal.</span></li>
+<li><span class="role">Advising technical and non-technical colleagues</span><span class="what">Two registers by design: an intake form in plain Danish or English for the submitter, and an architecture page, a decision log and an evaluation methodology document for the engineer reading the repository.</span></li>
+<li><span class="role">Governance &amp; compliance</span><span class="what">Confidence on every judgement, a 70% human-review threshold, logged overrides with mandatory reasons, an audit trail per record, and regulatory classification removed from the model's hands entirely.</span></li>
+<li><span class="role">Evaluating AI tooling critically</span><span class="what">Built with AI assistance throughout and evaluated as such: a different model judges the candidate, self-grading is called out as unreliable, LLM-as-judge biases are documented in <code>EVALUATION.md</code>, and every check that could be made deterministic was.</span></li>
+<li><span class="role">Azure AI &amp; machine learning</span><span class="what">I am currently working through Microsoft's Azure AI and machine learning material on my own. It covers the same ground as the productionisation notes above &mdash; Key Vault, managed identity, Entra ID, Azure OpenAI inside a tenancy boundary &mdash; which is why I picked it. In progress, not finished.</span></li>
+</ul>
+<p class="disclaimer">This is an unsolicited proof of concept, not production work, and I have kept it honest about its boundaries: all use cases, policy documents, golden-set questions and red-team prompts are synthetic and were written for this demo; every figure and threshold in them is invented; no Jyske Bank data was used, and the bank figures quoted come only from public case studies. The rule layer is an engineering triage control, not a legal opinion. I would rather show you a tool with its failure modes marked than a demo that only works one way.</p>
+</div></section>
+
+<section><div class="wrap">
+<div class="sec-head"><span class="num">08</span><span class="sec-label">See it yourself</span></div>
+<h2>Four ways in</h2>
+<div class="links">
+<a class="linkcard" href="https://jyske-bank-ai-compass.vercel.app/"><div class="lt">Live app</div><div class="lh">Run it yourself</div><div class="lu">jyske-bank-ai-compass.vercel.app</div></a>
+<a class="linkcard" href="https://github.com/tauheednabil-TAN/Jyske-bank-AI-compass"><div class="lt">Source code</div><div class="lh">Start at src/lib/aiact.ts</div><div class="lu">github.com/tauheednabil-TAN/Jyske-bank-AI-compass</div></a>
+<a class="linkcard" href="https://github.com/tauheednabil-TAN/Jyske-bank-AI-compass/blob/main/DECISIONS.md"><div class="lt">Decision log</div><div class="lh">What was chosen, and what was rejected</div><div class="lu">DECISIONS.md</div></a>
+<a class="linkcard" href="https://github.com/tauheednabil-TAN/Jyske-bank-AI-compass/blob/main/EVALUATION.md"><div class="lt">Evaluation methodology</div><div class="lh">Rubric, thresholds, results and weaknesses</div><div class="lu">EVALUATION.md</div></a>
+</div>
+</div></section>
+
+<footer><div class="wrap">
+<div class="name">Tauheed Ahmed Nabil</div>
+<div class="contact">CS Student, Niels Brock Copenhagen &middot; QA Tester &middot; <a href="mailto:tauheednabil@gmail.com">tauheednabil@gmail.com</a> &middot; <a href="https://tauheednabil.com">tauheednabil.com</a> &middot; <a href="https://github.com/tauheednabil-TAN">GitHub</a></div>
+</div></footer>
+
+</body>
+</html>
